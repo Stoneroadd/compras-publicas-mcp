@@ -1,4 +1,7 @@
-import 'dotenv/config'
+import dotenv from 'dotenv'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+dotenv.config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../.env') })
 import { McpServer } from '@modelcontextprotocol/server'
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import * as z from 'zod/v4'
@@ -31,7 +34,7 @@ function todayChile() {
 async function queryApi(params: Record<string, string>): Promise<Tender[]> {
   const ticket = process.env.MP_TICKET?.trim()
   if (!ticket || ticket === 'ADD_VALID_TICKET_HERE') {
-    throw new Error('Falta MP_TICKET. Guárdalo localmente en .env y reinicia el MCP.')
+    throw new Error('Falta MP_TICKET. GuÃ¡rdalo localmente en .env y reinicia el MCP.')
   }
 
   const url = new URL(endpoint)
@@ -42,17 +45,17 @@ async function queryApi(params: Record<string, string>): Promise<Tender[]> {
     headers: { accept: 'application/json' },
     signal: AbortSignal.timeout(30_000),
   })
-  if (!response.ok) throw new Error(`ChileCompra respondió HTTP ${response.status}.`)
+  if (!response.ok) throw new Error(`ChileCompra respondiÃ³ HTTP ${response.status}.`)
 
   const body = await response.text()
   let data: { Listado?: Tender[]; Mensaje?: string; Error?: string }
   try {
     data = JSON.parse(body)
   } catch {
-    throw new Error('ChileCompra respondió con contenido que no es JSON.')
+    throw new Error('ChileCompra respondiÃ³ con contenido que no es JSON.')
   }
   if (!Array.isArray(data.Listado)) {
-    throw new Error(data.Mensaje || data.Error || 'ChileCompra no incluyó el campo Listado.')
+    throw new Error(data.Mensaje || data.Error || 'ChileCompra no incluyÃ³ el campo Listado.')
   }
   return data.Listado
 }
@@ -87,7 +90,7 @@ mcp.registerTool(
 mcp.registerTool(
   'buscar_licitaciones',
   {
-    description: 'Busca licitaciones disponibles por fecha y filtra el resultado por código, nombre u organismo comprador. La API limita esta consulta a los datos diarios.',
+    description: 'Busca licitaciones disponibles por fecha y filtra el resultado por cÃ³digo, nombre u organismo comprador. La API limita esta consulta a los datos diarios.',
     inputSchema: z.object({
       query: z.string().trim().max(200).optional(),
       fecha: z.string().regex(/^\d{8}$/).optional().describe('Fecha ddmmaaaa; por defecto hoy en Chile.'),
@@ -122,7 +125,7 @@ mcp.registerTool(
 mcp.registerTool(
   'obtener_licitacion',
   {
-    description: 'Obtiene la ficha detallada de una licitación de Mercado Público usando su código externo.',
+    description: 'Obtiene la ficha detallada de una licitaciÃ³n de Mercado PÃºblico usando su cÃ³digo externo.',
     inputSchema: z.object({ codigo: z.string().trim().min(3).max(40) }),
   },
   async ({ codigo }) => {
@@ -138,7 +141,7 @@ mcp.registerTool(
 mcp.registerTool(
   'resumir_mercado',
   {
-    description: 'Resume licitaciones activas de una fecha con métricas agregadas; no representa el historial completo.',
+    description: 'Resume licitaciones activas de una fecha con mÃ©tricas agregadas; no representa el historial completo.',
     inputSchema: z.object({ fecha: z.string().regex(/^\d{8}$/).optional() }),
   },
   async ({ fecha }) => {
@@ -166,7 +169,7 @@ mcp.registerTool(
         [...items].map(([nombre, cantidad]) => ({ nombre, cantidad })).sort((a, b) => b.cantidad - a.cantidad)
       return asText({
         fuente: 'ChileCompra API',
-        alcance: 'Licitaciones activas disponibles para el día consultado; no cubre el historial completo.',
+        alcance: 'Licitaciones activas disponibles para el dÃ­a consultado; no cubre el historial completo.',
         fecha: dia,
         total: rows.length,
         cierresEnSieteDias: closingSoon,
